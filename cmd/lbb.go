@@ -56,7 +56,7 @@ func (e *lbbEncoder) Populate(parts citationParts) error {
 		publisherPlace: false,
 	}
 
-	if e.data, err = newGenericCitation(e.url, parts, opts); err != nil {
+	if e.data, err = newGenericCitation(e.url, parts, opts, e.ctx.opts.nohtml); err != nil {
 		return err
 	}
 

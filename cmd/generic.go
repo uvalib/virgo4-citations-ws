@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"html"
 	"log"
 	"regexp"
 	"strconv"
@@ -75,7 +76,7 @@ type genericCitationOpts struct {
 	publisherPlace bool
 }
 
-func newGenericCitation(v4url string, parts citationParts, opts genericCitationOpts) (*genericCitation, error) {
+func newGenericCitation(v4url string, parts citationParts, opts genericCitationOpts, nohtml bool) (*genericCitation, error) {
 	/*
 	   # If a citation has been specified, use that rather than constructing a
 	   # citation from metadata.
@@ -153,7 +154,7 @@ func newGenericCitation(v4url string, parts citationParts, opts genericCitationO
 	c.setupPublicationType(publicationType)
 	c.setupDataSource(dataSource)
 	c.setupDate(date)
-	c.setupLink(url, doi, isOnlineOnly, isVirgoURL, serialNumbers)
+	c.setupLink(url, doi, isOnlineOnly, isVirgoURL, serialNumbers, nohtml)
 
 	c.log(parts)
 
@@ -419,7 +420,7 @@ func (c *genericCitation) setupDate(date string) {
 	}
 }
 
-func (c *genericCitation) setupLink(url, doi, isOnlineOnly, isVirgoURL string, serialNumbers []string) {
+func (c *genericCitation) setupLink(url, doi, isOnlineOnly, isVirgoURL string, serialNumbers []string, nohtml bool) {
 	c.link = ""
 
 	/*
@@ -502,12 +503,16 @@ func (c *genericCitation) setupLink(url, doi, isOnlineOnly, isVirgoURL string, s
 		return
 	}
 
-	fullLink := link
-	if c.opts.stripProtocol == true {
-		link = re.urlProtocol.ReplaceAllString(fullLink, "")
-	}
+	if nohtml == true {
+		c.link = link
+	} else {
+		fullLink := link
+		if c.opts.stripProtocol == true {
+			link = re.urlProtocol.ReplaceAllString(fullLink, "")
+		}
 
-	c.link = fmt.Sprintf(`<a href="%s">%s</a>`, fullLink, link)
+		c.link = fmt.Sprintf(`<a href="%s">%s</a>`, html.EscapeString(fullLink), link)
+	}
 }
 
 func cleanEndPunctuation(s string) string {

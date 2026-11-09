@@ -29,7 +29,7 @@ func (e *citeAsEncoder) Populate(parts citationParts) error {
 	// these options will effectively not be used
 	opts := genericCitationOpts{}
 
-	if e.data, err = newGenericCitation(e.url, parts, opts); err != nil {
+	if e.data, err = newGenericCitation(e.url, parts, opts, true); err != nil {
 		return err
 	}
 

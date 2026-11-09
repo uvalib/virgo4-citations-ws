@@ -46,7 +46,7 @@ func (e *cmsEncoder) Populate(parts citationParts) error {
 		publisherPlace: true,
 	}
 
-	if e.data, err = newGenericCitation(e.url, parts, opts); err != nil {
+	if e.data, err = newGenericCitation(e.url, parts, opts, e.ctx.opts.nohtml); err != nil {
 		return err
 	}
 

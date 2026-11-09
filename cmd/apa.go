@@ -49,7 +49,7 @@ func (e *apaEncoder) Populate(parts citationParts) error {
 		publisherPlace: true,
 	}
 
-	if e.data, err = newGenericCitation(e.url, parts, opts); err != nil {
+	if e.data, err = newGenericCitation(e.url, parts, opts, e.ctx.opts.nohtml); err != nil {
 		return err
 	}
 
@@ -131,7 +131,7 @@ func (e *apaEncoder) Contents() (string, error) {
 			res += last
 
 		case (total >= 2) && (total <= 7):
-			res += strings.Join(abbrCreators, ", ") + ", &amp; " + last
+			res += strings.Join(abbrCreators, ", ") + ", & " + last
 
 		default:
 			res += strings.Join(abbrCreators[0:6], ", ") + ", ... " + last
