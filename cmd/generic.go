@@ -27,8 +27,7 @@ type citationREs struct {
 	urlProtocol        *regexp.Regexp
 	year               *regexp.Regexp
 	romanNumeral       *regexp.Regexp
-	leadingYear        *regexp.Regexp
-	trailingYear       *regexp.Regexp
+	embeddedYear       *regexp.Regexp
 }
 
 var re citationREs
@@ -395,22 +394,15 @@ func (c *genericCitation) setupDate(date string) {
 		return
 	}
 
-	// fallback: attempt to extract leading/trailing year
+	// fallback: attempt to extract year embedded within the date string.
+	// only match 4-digit numbers that are plausibly within a date expression
+	// by matching on any surrounding characters (space, dash, forward slash)
+	// e.g. "26 Oct 2005", "2005-10", "2005/10/26", "10/26/2005", "10-26-2005", etc.
+	// note: for various reasons we do not attempt to extract months/days
 
-	if re.leadingYear.MatchString(date) == true {
-		if groups := re.leadingYear.FindStringSubmatch(date); len(groups) > 0 {
-			yearStr := groups[1]
-			if year, err := strconv.Atoi(yearStr); err == nil {
-				c.date = yearStr
-				c.year = year
-				return
-			}
-		}
-	}
-
-	if re.trailingYear.MatchString(date) == true {
-		if groups := re.trailingYear.FindStringSubmatch(date); len(groups) > 0 {
-			yearStr := groups[1]
+	if re.embeddedYear.MatchString(date) == true {
+		if groups := re.embeddedYear.FindStringSubmatch(date); len(groups) > 0 {
+			yearStr := groups[2]
 			if year, err := strconv.Atoi(yearStr); err == nil {
 				c.date = yearStr
 				c.year = year
@@ -926,8 +918,7 @@ func init() {
 	re.urlProtocol = regexp.MustCompile(`^\w+://`)
 	re.year = regexp.MustCompile(`\d{4}`)
 	re.romanNumeral = regexp.MustCompile(`(?i)^([IX][IVX]*|VI*)$`)
-	re.leadingYear = regexp.MustCompile(`^\s*(\d{1,4}).*?$`)
-	re.trailingYear = regexp.MustCompile(`^.*?(\d{1,4})\s*$`)
+	re.embeddedYear = regexp.MustCompile(`.*(?:^|[- /])(\d{4})(?:$|[- /]).*`)
 
 	var list []string
 
