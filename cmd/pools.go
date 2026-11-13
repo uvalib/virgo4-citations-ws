@@ -124,7 +124,7 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 		s.log("[POOL] client.Do() failed: %s", resErr.Error())
 		s.err("Failed response from %s %s - %d:%s. Elapsed Time: %d (ms)", req.Method, s.url, status, errMsg, elapsedMS)
 		err = fmt.Errorf("failed to receive pool record response")
-		return nil, serviceResponse{status: http.StatusInternalServerError, err: err}
+		return nil, serviceResponse{status: status, err: err}
 	}
 
 	defer res.Body.Close()
