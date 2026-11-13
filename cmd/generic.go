@@ -800,6 +800,10 @@ func abbreviateName(name string) string {
 
 	parts := wordsBySeparator(name, ",")
 
+	if len(parts) == 0 {
+		return name
+	}
+
 	res := ""
 
 	res, parts = parts[0], parts[1:]
