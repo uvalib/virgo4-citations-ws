@@ -455,17 +455,27 @@ func mlaTitle(s string) string {
 func mlaDate(y, m, d int, isArticle bool) string {
 	res := ""
 
-	month := monthName(m)
-	if len(month) > 3 {
-		month = month[:3] + "."
+	monthFull := monthName(m)
+	monthAbbr := monthFull
+	switch {
+		case len(monthFull) <= 4:
+			// "May", "June", "July", or "" -- do nothing
+
+		case monthFull == "September":
+			// september abbreviates after 4 letters
+			monthAbbr = monthFull[:4] + "."
+
+		default:
+			// all other months abbreviate after 3 letters
+			monthAbbr = monthFull[:3] + "."
 	}
 
 	switch {
-	case isArticle == true && y != 0 && month != "" && d != 0:
-		res = fmt.Sprintf("%d %s %d", d, month, y)
+	case isArticle == true && y != 0 && monthAbbr != "" && d != 0:
+		res = fmt.Sprintf("%d %s %d", d, monthAbbr, y)
 
-	case isArticle == true && y != 0 && month != "":
-		res = fmt.Sprintf("%d, %s", y, month)
+	case isArticle == true && y != 0 && monthAbbr != "":
+		res = fmt.Sprintf("%s %d", monthAbbr, y)
 
 	case y != 0:
 		res = fmt.Sprintf("%d", y)
