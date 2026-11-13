@@ -402,7 +402,7 @@ func (c *genericCitation) setupDate(date string) {
 
 	if re.embeddedYear.MatchString(date) == true {
 		if groups := re.embeddedYear.FindStringSubmatch(date); len(groups) > 0 {
-			yearStr := groups[2]
+			yearStr := groups[1]
 			if year, err := strconv.Atoi(yearStr); err == nil {
 				c.date = yearStr
 				c.year = year
