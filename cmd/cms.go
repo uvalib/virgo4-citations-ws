@@ -140,6 +140,7 @@ func (e *cmsEncoder) Contents() (string, error) {
 			}
 		}
 
+		// FIXME: this never matches because creators does not contain compilers
 		nonCompilers := removeEntries(creators, compilers)
 		if len(nonCompilers) == 0 {
 			compilers = []string{}
@@ -149,6 +150,7 @@ func (e *cmsEncoder) Contents() (string, error) {
 			}
 		}
 
+		// FIXME: this never matches because creators does not contain translators
 		nonTranslators := removeEntries(creators, translators)
 		if len(nonTranslators) == 0 {
 			translators = []string{}
