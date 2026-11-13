@@ -91,7 +91,7 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 	if jwtErr != nil {
 		err = fmt.Errorf("failed to mint JWT: %s", jwtErr.Error())
 		s.err("%s", err.Error())
-		return nil, serviceResponse{status: http.StatusBadRequest, err: err}
+		return nil, serviceResponse{status: http.StatusInternalServerError, err: err}
 	}
 
 	// the citation query parameter is only used by the solr pool, and is not relevant to other pools
