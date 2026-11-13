@@ -161,6 +161,9 @@ func (e *risEncoder) ContentType() string {
 
 func (e *risEncoder) FileName() string {
 	filename := path.Base(e.url)
+	if filename == "." {
+		filename = "unknown"
+	}
 
 	if e.cfg.Extension != "" {
 		filename += "." + e.cfg.Extension
