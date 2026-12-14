@@ -377,14 +377,14 @@ func (c *genericCitation) setupDate(date string) {
 	c.day = 0
 
 	// solr: YYYY
-	if t, err := time.Parse("2006", date); err == nil {
+	if t, err := time.Parse("2006", date); err == nil && t.Year() > 0 {
 		c.date = date
 		c.year = t.Year()
 		return
 	}
 
 	// eds: YYYY-MM-DD (but allow for M or D as well)
-	if t, err := time.Parse("2006-1-2", date); err == nil {
+	if t, err := time.Parse("2006-1-2", date); err == nil && t.Year() > 0 {
 		c.date = date
 		c.year = t.Year()
 		// TODO: check if eds pool is effectively sending 01 placeholders for unknown MM and DD.
@@ -407,7 +407,7 @@ func (c *genericCitation) setupDate(date string) {
 	if re.embeddedYear.MatchString(date) == true {
 		if groups := re.embeddedYear.FindStringSubmatch(date); len(groups) > 0 {
 			yearStr := groups[1]
-			if year, err := strconv.Atoi(yearStr); err == nil {
+			if year, err := strconv.Atoi(yearStr); err == nil && year > 0 {
 				c.date = yearStr
 				c.year = year
 				return
