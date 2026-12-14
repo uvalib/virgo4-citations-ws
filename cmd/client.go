@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"strconv"
 	"strings"
 	"time"
@@ -42,7 +43,7 @@ func (c *clientContext) init(p *serviceContext, ctx *gin.Context) {
 	c.ginCtx = ctx
 
 	c.start = time.Now()
-	c.reqID = fmt.Sprintf("%08x", p.randomSource.Uint32())
+	c.reqID = fmt.Sprintf("%08x", rand.Uint32())
 
 	// get claims, if any
 	if val, ok := ctx.Get("claims"); ok == true {

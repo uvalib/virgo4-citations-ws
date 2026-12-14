@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"math/rand/v2"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -27,10 +26,9 @@ type servicePools struct {
 }
 
 type serviceContext struct {
-	randomSource *rand.Rand
-	config       *serviceConfig
-	version      serviceVersion
-	pools        servicePools
+	config  *serviceConfig
+	version serviceVersion
+	pools   servicePools
 }
 
 func (p *serviceContext) initVersion() {
@@ -83,7 +81,6 @@ func initializeService(cfg *serviceConfig) *serviceContext {
 	p := serviceContext{}
 
 	p.config = cfg
-	p.randomSource = rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 
 	p.initVersion()
 	p.initPools()
