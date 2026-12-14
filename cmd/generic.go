@@ -822,6 +822,8 @@ func abbreviateName(name string) string {
 			var resPieces []string
 
 			for _, piece := range re.abbreviationPiece.FindAllString(part, -1) {
+				piece = strings.TrimSpace(piece)
+
 				if lowerCaseWordMap[normalize(piece)] == true {
 					continue
 				}
