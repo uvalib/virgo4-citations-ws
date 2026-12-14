@@ -458,16 +458,16 @@ func mlaDate(y, m, d int, isArticle bool) string {
 	monthFull := monthName(m)
 	monthAbbr := monthFull
 	switch {
-		case len(monthFull) <= 4:
-			// "May", "June", "July", or "" -- do nothing
+	case len(monthFull) <= 4:
+		// "May", "June", "July", or "" -- do nothing
 
-		case monthFull == "September":
-			// september abbreviates after 4 letters
-			monthAbbr = monthFull[:4] + "."
+	case monthFull == "September":
+		// september abbreviates after 4 letters
+		monthAbbr = monthFull[:4] + "."
 
-		default:
-			// all other months abbreviate after 3 letters
-			monthAbbr = monthFull[:3] + "."
+	default:
+		// all other months abbreviate after 3 letters
+		monthAbbr = monthFull[:3] + "."
 	}
 
 	switch {

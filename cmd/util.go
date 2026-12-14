@@ -1,7 +1,10 @@
 package main
 
 import (
+	"regexp"
+	"sort"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -75,4 +78,44 @@ func truncateStringAtRuneBoundary(s string, maxBytes int) string {
 	}
 
 	return s[:n]
+}
+
+func buildRegex(s []string) *regexp.Regexp {
+	// build a regex from the given list of strings
+
+	// sort input strings by length to ensure multi-word s are matched before
+	// any pattern containing a subphrase of it, e.g. "van der" before "van"
+	sorted := make([]string, len(s))
+	copy(sorted, s)
+	sort.Slice(sorted, func(i, j int) bool {
+		return len(sorted[i]) > len(sorted[j])
+	})
+
+	// for each non-empty string, split into words, quote any regex chars in
+	// each word, and add to pattern, matching arbitrary space between words
+	var parts []string
+	for _, p := range sorted {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		words := strings.Fields(p)
+		for i, w := range words {
+			words[i] = regexp.QuoteMeta(w)
+		}
+		parts = append(parts, strings.Join(words, `\s+`))
+	}
+
+	// build final pattern
+	pattern := `(?i)(?:` + strings.Join(parts, "|") + `|\S+)(\s+|$)`
+
+	return regexp.MustCompile(pattern)
+}
+
+func collapse(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
+
+func normalize(s string) string {
+	return strings.ToLower(collapse(s))
 }

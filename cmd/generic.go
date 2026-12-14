@@ -28,6 +28,7 @@ type citationREs struct {
 	year               *regexp.Regexp
 	romanNumeral       *regexp.Regexp
 	embeddedYear       *regexp.Regexp
+	abbreviationPiece  *regexp.Regexp
 }
 
 var re citationREs
@@ -633,7 +634,7 @@ func readingOrder(name string) string {
 
 		last := commaParts[len(commaParts)-1]
 
-		if nameSuffixMap[last] == false {
+		if nameSuffixMap[normalize(last)] == false {
 			break
 		}
 
@@ -820,14 +821,14 @@ func abbreviateName(name string) string {
 		for _, part := range parts {
 			var resPieces []string
 
-			for _, piece := range wordsBySeparator(part, " ") {
-				if lowerCaseWordMap[strings.ToLower(piece)] == true {
+			for _, piece := range re.abbreviationPiece.FindAllString(part, -1) {
+				if lowerCaseWordMap[normalize(piece)] == true {
 					continue
 				}
 
 				keep := strings.Contains(piece, ".")
 				keep = keep || re.romanNumeral.MatchString(piece)
-				keep = keep || nameSuffixMap[piece]
+				keep = keep || nameSuffixMap[normalize(piece)]
 
 				if keep == false {
 					piece = string([]rune(piece)[0]) + "."
@@ -924,11 +925,9 @@ func init() {
 	re.romanNumeral = regexp.MustCompile(`(?i)^([IX][IVX]*|VI*)$`)
 	re.embeddedYear = regexp.MustCompile(`.*(?:^|[- /])(\d{4})(?:$|[- /]).*`)
 
-	var list []string
-
 	nameSuffixMap = make(map[string]bool)
 
-	list = []string{
+	nameSuffixes := []string{
 		"B.A.",
 		"BA",
 		"B.S.",
@@ -967,13 +966,13 @@ func init() {
 		"Sr",
 	}
 
-	for _, s := range list {
-		nameSuffixMap[s] = true
+	for _, s := range nameSuffixes {
+		nameSuffixMap[normalize(s)] = true
 	}
 
 	lowerCaseWordMap = make(map[string]bool)
 
-	list = []string{
+	lowerCaseWords := []string{
 		"van der",
 		"van den",
 		"and",
@@ -1015,7 +1014,9 @@ func init() {
 		"y",
 	}
 
-	for _, s := range list {
-		lowerCaseWordMap[s] = true
+	for _, s := range lowerCaseWords {
+		lowerCaseWordMap[normalize(s)] = true
 	}
+
+	re.abbreviationPiece = buildRegex(append(nameSuffixes, lowerCaseWords...))
 }
