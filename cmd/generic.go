@@ -396,10 +396,13 @@ func (c *genericCitation) setupDate(date string) {
 	}
 
 	// fallback: attempt to extract year embedded within the date string.
-	// only match 4-digit numbers that are plausibly within a date expression
-	// by matching on any surrounding characters (space, dash, forward slash)
-	// e.g. "26 Oct 2005", "2005-10", "2005/10/26", "10/26/2005", "10-26-2005", etc.
-	// note: for various reasons we do not attempt to extract months/days
+	// only match 4-digit numbers that are plausibly within a date expression,
+	// ignoring compact dates such as "20251026".
+	// e.g. "26 Oct 2005", "2005-10", "2005/10/26", "10/26/2005", "10-26-2005",
+	// "2005.", "c2005", "2005?", "[2005]", etc.
+	// notes: if the date string contains multiple years, only the first one is
+	// used (e.g. both "2005-2026" and "c2005, 2026?" will extract "2005").
+	// also, for various reasons we do not attempt to extract months/days.
 
 	if re.embeddedYear.MatchString(date) == true {
 		if groups := re.embeddedYear.FindStringSubmatch(date); len(groups) > 0 {
@@ -925,7 +928,7 @@ func init() {
 	re.urlProtocol = regexp.MustCompile(`^\w+://`)
 	re.year = regexp.MustCompile(`\d{4}`)
 	re.romanNumeral = regexp.MustCompile(`(?i)^([IX][IVX]*|VI*)$`)
-	re.embeddedYear = regexp.MustCompile(`.*(?:^|[- /])(\d{4})(?:$|[- /]).*`)
+	re.embeddedYear = regexp.MustCompile(`(?:^|\D)(\d{4})(?:\D|$)`)
 
 	nameSuffixMap = make(map[string]bool)
 
