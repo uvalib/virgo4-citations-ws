@@ -52,8 +52,11 @@ func (p *serviceContext) initVersion() {
 func (p *serviceContext) initPools() {
 	// client setup
 
-	for _, pattern := range p.config.Pools.AllowedHosts {
-		_ = regexp.MustCompile(pattern)
+	// wrap, anchor, and test allowed host patterns
+	for i, pattern := range p.config.Pools.AllowedHosts {
+		wrapped := fmt.Sprintf("(?i)(?:%s)$", pattern)
+		_ = regexp.MustCompile(wrapped)
+		p.config.Pools.AllowedHosts[i] = wrapped
 	}
 
 	connTimeout := integerWithMinimum(p.config.Pools.ConnTimeout, 1)
@@ -70,6 +73,12 @@ func (p *serviceContext) initPools() {
 			MaxIdleConnsPerHost: 10,  // so spread out the idle connections among them
 			IdleConnTimeout:     90 * time.Second,
 		},
+	}
+
+	// warn about potentially unsafe configuration
+
+	if p.config.Pools.AllowHTTP == true {
+		log.Printf("[SERVICE] WARNING: plain HTTP pool URLs explicitly allowed by config")
 	}
 
 	p.pools = servicePools{

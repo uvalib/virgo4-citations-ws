@@ -15,6 +15,7 @@ type serviceConfigPools struct {
 	ConnTimeout  string   `json:"conn_timeout,omitempty"`
 	ReadTimeout  string   `json:"read_timeout,omitempty"`
 	AllowedHosts []string `json:"allowed_hosts,omitempty"`
+	AllowHTTP    bool     `json:"allow_http,omitempty"`
 }
 
 type serviceConfigJWT struct {

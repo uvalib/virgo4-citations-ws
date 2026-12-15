@@ -23,7 +23,7 @@ func (s *citationsContext) urlParseStrict(rawURL string) (*url.URL, error) {
 	}
 
 	// ensure the url points to a webpage
-	if u.Scheme != "http" && u.Scheme != "https" {
+	if u.Scheme != "https" && !(s.svc.config.Pools.AllowHTTP == true && u.Scheme == "http") {
 		return nil, fmt.Errorf("unsupported scheme: [%s]", u.Scheme)
 	}
 
