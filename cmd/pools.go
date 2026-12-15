@@ -95,7 +95,19 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 	}
 
 	// the citation query parameter is only used by the solr pool, and is not relevant to other pools
-	req, reqErr := http.NewRequest("GET", s.url+"?citation=1", nil)
+
+	u, parseErr := url.Parse(s.url)
+	if parseErr != nil {
+		s.log("[POOL] Parse() failed: %s", parseErr.Error())
+		err = fmt.Errorf("failed to parse pool url")
+		return nil, serviceResponse{status: http.StatusBadRequest, err: err}
+	}
+
+	q := u.Query()
+	q.Set("citation", "1")
+	u.RawQuery = q.Encode()
+
+	req, reqErr := http.NewRequest("GET", u.String(), nil)
 	if reqErr != nil {
 		s.log("[POOL] NewRequest() failed: %s", reqErr.Error())
 		err = fmt.Errorf("failed to create pool record request")
