@@ -2,12 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/uvalib/virgo4-api/v4api"
@@ -123,12 +125,14 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 	// external service failure logging
 
 	if resErr != nil {
-		status := http.StatusBadRequest
+		status := http.StatusBadGateway
 		errMsg := resErr.Error()
-		if strings.Contains(errMsg, "Timeout") {
-			status = http.StatusRequestTimeout
+
+		var netErr net.Error
+		if errors.As(resErr, &netErr) && netErr.Timeout() {
+			status = http.StatusGatewayTimeout
 			errMsg = fmt.Sprintf("%s timed out", s.url)
-		} else if strings.Contains(errMsg, "connection refused") {
+		} else if errors.Is(resErr, syscall.ECONNREFUSED) {
 			status = http.StatusServiceUnavailable
 			errMsg = fmt.Sprintf("%s refused connection", s.url)
 		}
@@ -145,15 +149,18 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 		errMsg := fmt.Errorf("unexpected status code %d", res.StatusCode)
 		s.log("[POOL] unexpected status code %d", res.StatusCode)
 
+		poolStatus := http.StatusBadGateway
+
 		// 404 errors from the pool are likely old bookmarked items that have since become shadowed, or no longer exist
 		if res.StatusCode == http.StatusNotFound {
 			s.warn("Failed response from %s %s - %d:%s. Elapsed Time: %d (ms)", req.Method, s.url, res.StatusCode, errMsg, elapsedMS)
+			poolStatus = http.StatusNotFound
 		} else {
 			s.err("Failed response from %s %s - %d:%s. Elapsed Time: %d (ms)", req.Method, s.url, res.StatusCode, errMsg, elapsedMS)
 		}
 
 		err = fmt.Errorf("received pool record response code %d", res.StatusCode)
-		return nil, serviceResponse{status: http.StatusInternalServerError, err: err}
+		return nil, serviceResponse{status: poolStatus, err: err}
 	}
 
 	var rec v4api.Record
@@ -164,9 +171,9 @@ func (s *citationsContext) queryPoolRecord() (*v4api.Record, serviceResponse) {
 
 	if decErr := decoder.Decode(&rec); decErr != nil {
 		s.log("[POOL] Decode() failed: %s", decErr.Error())
-		s.err("Failed response from %s %s - %d:%s. Elapsed Time: %d (ms)", req.Method, s.url, http.StatusInternalServerError, decErr.Error(), elapsedMS)
+		s.err("Failed response from %s %s - %d:%s. Elapsed Time: %d (ms)", req.Method, s.url, http.StatusBadGateway, decErr.Error(), elapsedMS)
 		err = fmt.Errorf("failed to decode pool record response")
-		return nil, serviceResponse{status: http.StatusInternalServerError, err: err}
+		return nil, serviceResponse{status: http.StatusBadGateway, err: err}
 	}
 
 	// external service success logging
