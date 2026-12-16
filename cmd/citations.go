@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"net/url"
 	"path"
 )
 
@@ -40,8 +41,14 @@ func (s *citationsContext) init(p *serviceContext, c *clientContext) {
 		s.url = c.ginCtx.Query("id")
 	}
 
-	if id := path.Base(s.url); id != "" && s.svc.config.URLPrefix != "" {
-		s.v4url = s.svc.config.URLPrefix + id
+	if s.svc.config.URLPrefix != "" {
+		if u, err := url.Parse(s.url); err == nil {
+			if id := path.Base(u.Path); id != "." && id != "/" {
+				s.v4url = s.svc.config.URLPrefix + id
+			}
+		} else {
+			s.client.warn("could not parse URL: [%s]", s.url)
+		}
 	}
 }
 
