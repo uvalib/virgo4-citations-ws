@@ -95,6 +95,14 @@ func (p *serviceContext) unapiHandler(c *gin.Context) {
 	// in these cases, response will be the same (modulo an id attribute, and http status)
 
 	if format == "" {
+		// format was not set; return list of supported formats:
+		// * if id was NOT set, list supported formats for any item this endpoint could handle
+		// * if id was set, list supported formats for this item specifically
+		//
+		// notes:
+		// * the list of supported formats is the same in all cases: just ris
+		// * the presence of an id adds an id attribute to the response, and affects http status
+
 		// build xml response via marshaling to guard against script injection
 		type unapiFormat struct {
 			Name string `xml:"name,attr"`
@@ -143,11 +151,25 @@ func (p *serviceContext) unapiHandler(c *gin.Context) {
 		return
 	}
 
-	// id and format params: the citation itself
-	cl := clientContext{}
-	cl.init(p, c)
+	if id == "" {
+		// format was set, but id was not
+		c.String(http.StatusBadRequest, "missing id")
+		return
+	}
 
-	p.citationHandler(&cl, false, []citationType{newRisEncoder(p.config.Formats.RIS)})
+	// handle supported formats
+	switch format {
+	case "ris":
+		cl := clientContext{}
+		cl.init(p, c)
+
+		p.citationHandler(&cl, false, []citationType{newRisEncoder(p.config.Formats.RIS)})
+
+		return
+	}
+
+	// format is not supported for this (or any) id
+	c.String(http.StatusNotAcceptable, "unhandled format")
 }
 
 func (p *serviceContext) ignoreHandler(c *gin.Context) {
