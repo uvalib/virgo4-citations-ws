@@ -408,6 +408,8 @@ func (e *lbbEncoder) abbreviateNames(str string) string {
 	res = e.applyTableT10(res)
 	res = e.applyTableT6(res)
 
+	res = strings.ReplaceAll(res, "..", ".")
+
 	return res
 }
 
