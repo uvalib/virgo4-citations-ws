@@ -13,7 +13,8 @@ import (
 type citationREs struct {
 	volume             *regexp.Regexp
 	issue              *regexp.Regexp
-	pages              *regexp.Regexp
+	pagePrefix         *regexp.Regexp
+	pageRange          *regexp.Regexp
 	editionFirst       *regexp.Regexp
 	editionCorrect     *regexp.Regexp
 	editionCorrectable *regexp.Regexp
@@ -274,7 +275,13 @@ func (c *genericCitation) setupIssue(issue string) {
 }
 
 func (c *genericCitation) setupPages(pages string) {
-	ends := wordsBySeparator(re.pages.ReplaceAllString(pages, ""), "-")
+	// strip a leading "p.", "pp.", "page" or "pages" (any case), then split
+	// on any hyphen or dash variant (including doubled hyphens)
+	cleaned := strings.TrimSpace(re.pagePrefix.ReplaceAllString(pages, ""))
+
+	if strings.HasSuffix(cleaned, "-") {
+		cleaned = cleaned[:len(cleaned)-1]
+	}
 
 	pageRange := ""
 	prefix := ""
@@ -282,17 +289,23 @@ func (c *genericCitation) setupPages(pages string) {
 	pageFrom := ""
 	pageTo := ""
 
-	switch {
-	case len(ends) == 2:
-		prefix = "pp."
-		pageFrom = strings.TrimSpace(ends[0])
-		pageTo = strings.TrimSpace(ends[1])
-		pageRange = pageFrom + " - " + pageTo
+	if cleaned != "" {
+		ends := re.pageRange.Split(cleaned, -1)
 
-	case len(ends) == 1:
-		prefix = "p."
-		pageFrom = strings.TrimSpace(ends[0])
-		pageRange = pageFrom
+		switch {
+		case len(ends) == 2 && ends[0] != "" && ends[1] != "":
+			prefix = "pp."
+			pageFrom = ends[0]
+			pageTo = ends[1]
+			pageRange = pageFrom + "-" + pageTo
+
+		default:
+			// a single page, or something unrecognized (e.g. "12-15-17"):
+			// keep it as-is rather than dropping it
+			prefix = "p."
+			pageFrom = cleaned
+			pageRange = cleaned
+		}
 	}
 
 	fullPages := ""
@@ -914,7 +927,8 @@ func wordsBySeparator(word, separator string) []string {
 func init() {
 	re.volume = regexp.MustCompile(`(?i)^vol`)
 	re.issue = regexp.MustCompile(`(?i)^(n[ou]|iss)`)
-	re.pages = regexp.MustCompile(`p{1,2}\.\s+`)
+	re.pagePrefix = regexp.MustCompile(`(?i)^\s*(?:pages?|pp?)(?:\.\s*|\s+)`)
+	re.pageRange = regexp.MustCompile(`\s*[-‐‑‒–—−]+\s*`)
 	re.editionFirst = regexp.MustCompile(`(?i)^(1st|first)`)
 	re.editionCorrect = regexp.MustCompile(`(?i) eds?\.( |$)`)
 	re.editionCorrectable = regexp.MustCompile(`(?i) ed(|ition)[[:punct:]]*$`)
