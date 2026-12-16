@@ -145,13 +145,13 @@ goproxy-direct:
 check-static:
 	@ \
 	echo "[CHECK] static checks" ; \
-	go install honnef.co/go/tools/cmd/staticcheck ; \
+	go install honnef.co/go/tools/cmd/staticcheck@latest ; \
 	$(GOBIN)/staticcheck -checks all,-S1002,-ST1003 -fail all,-U1000 ./$(SRCDIR)/...
 
 check-shadow:
 	@ \
 	echo "[CHECK] shadowed variables" ; \
-	go install golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow ; \
+	go install golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow@latest ; \
 	go vet -vettool=$(GOBIN)/shadow ./$(SRCDIR)/...
 
 check: check-shadow check-static
