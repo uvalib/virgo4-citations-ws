@@ -922,7 +922,7 @@ func init() {
 	re.trailingPeriods = regexp.MustCompile(`\.+$`)
 	re.capitalizeable = regexp.MustCompile(`^[a-z][a-z\s]`)
 	re.doubleQuoted = regexp.MustCompile(`(?U)["\p{Pi}\p{Pf}]`)
-	re.lowerLastNamePart = regexp.MustCompile(`(?U)^([[:lower:]])+([[[:lower:]]\s.-])*$`)
+	re.lowerLastNamePart = regexp.MustCompile(`^\p{Ll}+(?:[.'’-]\p{Ll}*)*$`)
 	re.doiPrefix = regexp.MustCompile(`^doi:`)
 	re.doiURL = regexp.MustCompile(`^https?://(\w+\.)?doi\.org/`)
 	re.urlProtocol = regexp.MustCompile(`^\w+://`)
