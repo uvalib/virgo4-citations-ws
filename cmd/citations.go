@@ -81,17 +81,17 @@ func (s *citationsContext) collectCitationParts() serviceResponse {
 	return serviceResponse{status: http.StatusOK}
 }
 
-func (s *citationsContext) handleCitationRequest(fmts []citationType) serviceResponse {
+func (s *citationsContext) handleCitationRequest(formats []citationType) serviceResponse {
 	resp := s.collectCitationParts()
 
 	if resp.err != nil {
 		return resp
 	}
 
-	for _, fmt := range fmts {
-		fmt.Init(s.client, s.v4url)
+	for _, format := range formats {
+		format.Init(s.client, s.v4url)
 
-		if err := fmt.Populate(s.parts); err != nil {
+		if err := format.Populate(s.parts); err != nil {
 			return serviceResponse{status: http.StatusInternalServerError, err: err}
 		}
 	}
