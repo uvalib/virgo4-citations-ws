@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/uvalib/virgo4-jwt/v4jwt"
 )
 
 type clientOpts struct {
@@ -20,12 +19,11 @@ type clientOpts struct {
 }
 
 type clientContext struct {
-	reqID  string          // internally generated
-	start  time.Time       // internally set
-	opts   clientOpts      // options set by client
-	claims *v4jwt.V4Claims // information about this user
-	nolog  bool            // internally set
-	ginCtx *gin.Context    // gin context
+	reqID  string       // internally generated
+	start  time.Time    // internally set
+	opts   clientOpts   // options set by client
+	nolog  bool         // internally set
+	ginCtx *gin.Context // gin context
 }
 
 func boolOptionWithFallback(opt string, fallback bool) bool {
@@ -45,11 +43,6 @@ func (c *clientContext) init(p *serviceContext, ctx *gin.Context) {
 	c.start = time.Now()
 	c.reqID = fmt.Sprintf("%08x", rand.Uint32())
 
-	// get claims, if any
-	if val, ok := ctx.Get("claims"); ok == true {
-		c.claims = val.(*v4jwt.V4Claims)
-	}
-
 	c.opts.debug = boolOptionWithFallback(ctx.Query("debug"), false)
 	c.opts.verbose = boolOptionWithFallback(ctx.Query("verbose"), false)
 	c.opts.inline = boolOptionWithFallback(ctx.Query("inline"), false)
@@ -62,12 +55,7 @@ func (c *clientContext) logRequest() {
 		query = fmt.Sprintf("?%s", c.ginCtx.Request.URL.RawQuery)
 	}
 
-	claimsStr := ""
-	if c.claims != nil {
-		claimsStr = fmt.Sprintf("  [%s; %s; %s; %v]", c.claims.UserID, c.claims.Role, c.claims.AuthMethod, c.claims.IsUVA)
-	}
-
-	c.log("[REQUEST] %s %s%s  %s", c.ginCtx.Request.Method, c.ginCtx.Request.URL.Path, query, claimsStr)
+	c.log("[REQUEST] %s %s%s", c.ginCtx.Request.Method, c.ginCtx.Request.URL.Path, query)
 }
 
 func (c *clientContext) logResponse(resp serviceResponse) {
