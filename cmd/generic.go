@@ -840,7 +840,7 @@ func abbreviateName(name string) string {
 			for _, piece := range re.abbreviationPiece.FindAllString(part, -1) {
 				piece = strings.TrimSpace(piece)
 
-				if lowerCaseWordMap[normalize(piece)] == true {
+				if lowerCaseWordMap[collapse(piece)] == true {
 					continue
 				}
 
@@ -1037,5 +1037,5 @@ func init() {
 		lowerCaseWordMap[normalize(s)] = true
 	}
 
-	re.abbreviationPiece = buildRegex(append(nameSuffixes, lowerCaseWords...))
+	re.abbreviationPiece = buildRegex(append(nameSuffixes, lowerCaseWords...), true)
 }

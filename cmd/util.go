@@ -80,7 +80,7 @@ func truncateStringAtRuneBoundary(s string, maxBytes int) string {
 	return s[:n]
 }
 
-func buildRegex(s []string) *regexp.Regexp {
+func buildRegex(s []string, caseSensitive bool) *regexp.Regexp {
 	// build a regex from the given list of strings
 
 	// sort input strings by length to ensure multi-word s are matched before
@@ -107,7 +107,12 @@ func buildRegex(s []string) *regexp.Regexp {
 	}
 
 	// build final pattern
-	pattern := `(?i)(?:` + strings.Join(parts, "|") + `|\S+)(\s+|$)`
+	pattern := ""
+	if caseSensitive == false {
+		pattern = `(?i)`
+	}
+
+	pattern += `(?:` + strings.Join(parts, "|") + `|\S+)(\s+|$)`
 
 	return regexp.MustCompile(pattern)
 }
