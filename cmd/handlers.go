@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/xml"
-	"fmt"
+	"mime"
 	"net/http"
 	"regexp"
 	"strings"
@@ -242,7 +242,7 @@ func (s *citationsContext) serveSingleCitation(citation citationType) {
 	contentLength := int64(len(data))
 
 	extraHeaders := map[string]string{
-		"Content-Disposition": fmt.Sprintf(`attachment; filename="%s"`, fileName),
+		"Content-Disposition": mime.FormatMediaType("attachment", map[string]string{"filename": fileName}),
 	}
 
 	c.DataFromReader(http.StatusOK, contentLength, contentType, reader, extraHeaders)

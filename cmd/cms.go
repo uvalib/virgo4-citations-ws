@@ -21,7 +21,7 @@ func newCmsEncoder(cfg serviceConfigFormat, preferCiteAs bool) *cmsEncoder {
 	return &e
 }
 
-func (e *cmsEncoder) Init(c *clientContext, url string) {
+func (e *cmsEncoder) Init(c *clientContext, id, url string) {
 	e.url = url
 	e.ctx = c
 }

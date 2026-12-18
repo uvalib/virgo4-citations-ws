@@ -22,7 +22,7 @@ func newApaEncoder(cfg serviceConfigFormat, preferCiteAs bool) *apaEncoder {
 	return &e
 }
 
-func (e *apaEncoder) Init(c *clientContext, url string) {
+func (e *apaEncoder) Init(c *clientContext, id, url string) {
 	e.url = url
 	e.ctx = c
 }

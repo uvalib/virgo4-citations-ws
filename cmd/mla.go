@@ -22,7 +22,7 @@ func newMlaEncoder(cfg serviceConfigFormat, preferCiteAs bool) *mlaEncoder {
 	return &e
 }
 
-func (e *mlaEncoder) Init(c *clientContext, url string) {
+func (e *mlaEncoder) Init(c *clientContext, id, url string) {
 	e.url = url
 	e.ctx = c
 }

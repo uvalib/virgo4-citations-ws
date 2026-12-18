@@ -7,7 +7,7 @@ import (
 )
 
 type citationType interface {
-	Init(*clientContext, string)
+	Init(*clientContext, string, string)
 	Populate(citationParts) error
 	Label() string
 	ContentType() string
@@ -22,6 +22,7 @@ type citationsContext struct {
 	client      *clientContext
 	url         string
 	v4url       string
+	id          string
 	parts       citationParts
 	initialized bool
 }
@@ -41,14 +42,15 @@ func (s *citationsContext) init(p *serviceContext, c *clientContext) {
 		s.url = c.ginCtx.Query("id")
 	}
 
-	if s.svc.config.URLPrefix != "" {
-		if u, err := url.Parse(s.url); err == nil {
-			if id := path.Base(u.Path); id != "." && id != "/" {
-				s.v4url = s.svc.config.URLPrefix + id
+	if u, err := url.Parse(s.url); err == nil {
+		if id := path.Base(u.Path); id != "." && id != "/" {
+			s.id = id
+			if s.svc.config.URLPrefix != "" {
+				s.v4url = s.svc.config.URLPrefix + s.id
 			}
-		} else {
-			s.client.warn("could not parse URL: [%s]", s.url)
 		}
+	} else {
+		s.client.warn("could not parse URL: [%s]", s.url)
 	}
 }
 
@@ -96,7 +98,7 @@ func (s *citationsContext) handleCitationRequest(formats []citationType) service
 	}
 
 	for _, format := range formats {
-		format.Init(s.client, s.v4url)
+		format.Init(s.client, s.id, s.v4url)
 
 		if err := format.Populate(s.parts); err != nil {
 			return serviceResponse{status: http.StatusInternalServerError, err: err}

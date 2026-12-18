@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"html"
-	"path"
 	"sort"
 	"strings"
 
@@ -68,6 +67,7 @@ type tagValueMap map[string][]string
 type risEncoder struct {
 	cfg       serviceConfigFormat
 	url       string
+	id        string
 	tagValues tagValueMap
 	policy    *bluemonday.Policy
 }
@@ -87,7 +87,8 @@ func newRisEncoder(cfg serviceConfigFormat) *risEncoder {
 	return &e
 }
 
-func (e *risEncoder) Init(c *clientContext, url string) {
+func (e *risEncoder) Init(c *clientContext, id, url string) {
+	e.id = id
 	e.url = url
 }
 
@@ -160,13 +161,15 @@ func (e *risEncoder) ContentType() string {
 }
 
 func (e *risEncoder) FileName() string {
-	filename := path.Base(e.url)
-	if filename == "." {
+	filename := e.id
+	if filename == "" {
 		filename = "unknown"
 	}
 
 	if e.cfg.Extension != "" {
 		filename += "." + e.cfg.Extension
+	} else {
+		filename += ".ris"
 	}
 
 	return filename

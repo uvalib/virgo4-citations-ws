@@ -39,7 +39,7 @@ func newLbbEncoder(cfg serviceConfigFormat, preferCiteAs bool) *lbbEncoder {
 	return &e
 }
 
-func (e *lbbEncoder) Init(c *clientContext, url string) {
+func (e *lbbEncoder) Init(c *clientContext, id, url string) {
 	e.url = url
 	e.ctx = c
 }
