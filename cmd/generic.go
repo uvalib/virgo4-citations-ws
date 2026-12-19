@@ -934,7 +934,7 @@ func init() {
 	re.editionCorrectable = regexp.MustCompile(`(?i) ed(|ition)[[:punct:]]*$`)
 	re.fieldEnd = regexp.MustCompile(`[,;:\/\s]+$`)
 	re.trailingPeriods = regexp.MustCompile(`\.+$`)
-	re.capitalizeable = regexp.MustCompile(`^[a-z][a-z\s]`)
+	re.capitalizeable = regexp.MustCompile(`^[a-z](?:[a-z\s]|$)`)
 	re.doubleQuoted = regexp.MustCompile(`(?U)["\p{Pi}\p{Pf}]`)
 	re.lowerLastNamePart = regexp.MustCompile(`^\p{Ll}+(?:[.'’-]\p{Ll}*)*$`)
 	re.doiPrefix = regexp.MustCompile(`^doi:`)

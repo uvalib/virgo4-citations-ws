@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 type mlaEncoder struct {
@@ -427,16 +428,101 @@ func mlaTitle(s string) string {
 	   end
 	*/
 
-	noCapitalize := []string{"a", "an", "and", "but", "by", "for", "it", "of", "the", "to", "with"}
+	wordArticles := []string{
+		"a",
+		"an",
+		"the",
+	}
+
+	wordPrepositions := []string{
+		"about",
+		"across",
+		"after",
+		"against",
+		"along",
+		"among",
+		"around",
+		"at",
+		"before",
+		"behind",
+		"below",
+		"beside",
+		"between",
+		"beyond",
+		"by",
+		"despite",
+		"down",
+		"during",
+		"except",
+		"for",
+		"from",
+		"in",
+		"inside",
+		"into",
+		"near",
+		"of",
+		"off",
+		"on",
+		"onto",
+		"outside",
+		"over",
+		"past",
+		"through",
+		"throughout",
+		"to",
+		"toward",
+		"under",
+		"until",
+		"up",
+		"upon",
+		"with",
+		"within",
+		"without",
+	}
+
+	wordCoordinatingConjunctions := []string{
+		"and",
+		"but",
+		"for",
+		"nor",
+		"or",
+		"so",
+		"yet",
+	}
+
+	// TODO: "to" in an infinitive is currently unhandled and would likely need a
+	// regex-based approach. additionally, there are a lot of other tricky edge cases!
+
+	noCapitalize := append(wordArticles, append(wordPrepositions, wordCoordinatingConjunctions...)...)
 
 	oldWords := wordsBySeparator(s, " ")
 	var newWords []string
 
-	for _, word := range oldWords {
-		if sliceContainsString(noCapitalize, strings.ToLower(word)) == true {
-			newWords = append(newWords, word)
-		} else {
+	for i, word := range oldWords {
+		switch {
+
+		// always capitalize...
+		case
+			// ...first word
+			i == 0,
+			// ...last word
+			i == len(oldWords)-1,
+			// ...first word of a subtitle (i.e. when previous word ends with a colon)
+			strings.HasSuffix(oldWords[i-1], ":"),
+			// ...words that are not articles, prepositions, or coordinating conjunctions
+			sliceContainsString(noCapitalize, strings.ToLower(word)) == false:
+
+			// capitalize this word
 			newWords = append(newWords, capitalize(word))
+
+		default:
+
+			// lower-case this word, unless it looks like an acronym/abbreviation
+			if isAllCaps(word) == true {
+				newWords = append(newWords, word)
+			} else {
+				newWords = append(newWords, strings.ToLower(word))
+			}
 		}
 	}
 
@@ -450,6 +536,29 @@ func mlaTitle(s string) string {
 	}
 
 	return title
+}
+
+func isAllCaps(s string) bool {
+	// check whether string contains at least a certain number of capital
+	// letters, without any lowercase ones.  this could indicate that the
+	// word is an acronym or an abbreviation that we want to leave alone.
+
+	caps := 0
+	minCaps := 2
+
+	for _, r := range s {
+		if unicode.IsLetter(r) == false {
+			continue
+		}
+
+		if unicode.IsUpper(r) == false {
+			return false
+		}
+
+		caps++
+	}
+
+	return caps >= minCaps
 }
 
 func mlaDate(y, m, d int, isArticle bool) string {
