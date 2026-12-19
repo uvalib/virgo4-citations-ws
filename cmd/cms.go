@@ -435,7 +435,7 @@ func cmsNames(authors []string) string {
 		}
 
 		if etAl == true {
-			res += " et al"
+			res += ", " + last + ", et al"
 		} else {
 			res += ", and " + last
 		}
