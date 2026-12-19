@@ -202,17 +202,17 @@ func (e *cmsEncoder) Contents() (string, error) {
 
 	if len(editors) > 0 {
 		res = appendUnlessEndsWith(res, " ", []string{" "})
-		res += "Edited by " + cmsNames(editors) + "."
+		res += "Edited by " + cmsByNames(editors) + "."
 	}
 
 	if len(compilers) > 0 {
 		res = appendUnlessEndsWith(res, " ", []string{" "})
-		res += "Compiled by " + cmsNames(compilers) + "."
+		res += "Compiled by " + cmsByNames(compilers) + "."
 	}
 
 	if len(translators) > 0 {
 		res = appendUnlessEndsWith(res, " ", []string{" "})
-		res += "Translated by " + cmsNames(translators) + "."
+		res += "Translated by " + cmsByNames(translators) + "."
 	}
 
 	/*
@@ -426,9 +426,8 @@ func cmsNames(authors []string) string {
 			readingNames = append(readingNames, readingOrder(name))
 		}
 
-		var last string
-
-		last, readingNames = readingNames[len(readingNames)-1], readingNames[:len(readingNames)-1]
+		last := readingNames[len(readingNames)-1]
+		readingNames = readingNames[:len(readingNames)-1]
 
 		if len(readingNames) > 0 {
 			res += ", " + strings.Join(readingNames, ", ")
@@ -444,4 +443,30 @@ func cmsNames(authors []string) string {
 	res = cleanEndPunctuation(res)
 
 	return res
+}
+
+func cmsByNames(authors []string) string {
+	var readingNames []string
+	for _, name := range authors {
+		readingNames = append(readingNames, readingOrder(name))
+	}
+
+	res := ""
+
+	switch len(readingNames) {
+	case 0:
+		return res
+
+	case 1:
+		return readingNames[0]
+
+	case 2:
+		return readingNames[0] + " and " + readingNames[1]
+
+	default:
+		last := readingNames[len(readingNames)-1]
+		readingNames = readingNames[:len(readingNames)-1]
+
+		return strings.Join(readingNames, ", ") + ", and " + last
+	}
 }
