@@ -82,7 +82,7 @@ func newRisEncoder(cfg serviceConfigFormat) *risEncoder {
 
 	e.cfg = cfg
 	e.tagValues = make(tagValueMap)
-	e.policy = bluemonday.UGCPolicy()
+	e.policy = bluemonday.StrictPolicy()
 
 	return &e
 }
@@ -147,6 +147,10 @@ func (e *risEncoder) Populate(parts citationParts) error {
 }
 
 func (e *risEncoder) addTagValue(risTag, value string) {
+	if value == "" {
+		return
+	}
+
 	tag := strings.ToUpper(risTag)
 
 	e.tagValues[tag] = append(e.tagValues[tag], value)
@@ -246,6 +250,7 @@ func (e *risEncoder) cleanString(val string) string {
 	cleaned = strings.ReplaceAll(cleaned, `«`, `"`)
 	cleaned = strings.ReplaceAll(cleaned, `»`, `"`)
 
+	cleaned = html.UnescapeString(cleaned)
 	cleaned = e.policy.Sanitize(cleaned)
 	cleaned = html.UnescapeString(cleaned)
 	cleaned = strings.TrimSpace(cleaned)
@@ -280,9 +285,6 @@ func (e *risEncoder) getTagValue(tag, val string) string {
 }
 
 func (e *risEncoder) Contents() (string, error) {
-	url := fmt.Sprintf(`<a href="%s">%s</a>`, e.url, e.url)
-	e.addTagValue(risTagNote, url)
-
 	tags := []string{}
 	for tag := range e.tagValues {
 		// prevent specific tags from appearing in RIS body
@@ -300,7 +302,16 @@ func (e *risEncoder) Contents() (string, error) {
 	// use first type as type
 	fmt.Fprintf(&b, risLineFormat, risTagType, e.tagValues[risTagType][0])
 
+	// write (cleaned) tag contents
 	e.recordBody(&b, tags)
+
+	// add clickable link for Zotero (this might appear as text in other reference managers).
+	// we do this outside of addTagValue()/getTagValue() so that the anchor is not stripped
+	// inside of recordBody() by the strict bluemonday policy.
+	if e.url != "" {
+		u := html.EscapeString(e.url)
+		fmt.Fprintf(&b, risLineFormat, risTagNote, fmt.Sprintf(`<a href="%s">%s</a>`, u, u))
+	}
 
 	fmt.Fprintf(&b, risLineFormat, risTagEnd, "")
 
@@ -334,7 +345,11 @@ func (e *risEncoder) recordBody(b *strings.Builder, tags []string) {
 	// second pass: write cleaned tag values one by one
 	for _, tag := range tags {
 		for _, val := range merged[tag] {
-			fmt.Fprintf(b, risLineFormat, tag, e.getTagValue(tag, val))
+			cleaned := e.getTagValue(tag, val)
+			if cleaned == "" {
+				continue
+			}
+			fmt.Fprintf(b, risLineFormat, tag, cleaned)
 		}
 	}
 }
