@@ -124,7 +124,9 @@ func (e *cmsEncoder) Contents() (string, error) {
 
 	var creators []string
 	creators = append(creators, authors...)
-	creators = append(creators, editors...)
+	if len(authors) == 0 {
+		creators = append(creators, editors...)
+	}
 	creators = append(creators, advisors...)
 
 	numCreators := len(creators)
