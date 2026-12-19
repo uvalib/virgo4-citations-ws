@@ -29,6 +29,8 @@ const risTagKeyword = "KW"
 const risTagLanguage = "LA"
 const risTagLibrary = "DP"
 const risTagNote = "N1"
+const risTagPageStart = "SP"
+const risTagPageEnd = "EP"
 const risTagPeriodicalName = "J2"
 const risTagPlacePublished = "CY"
 const risTagPublicationYear = "PY"
@@ -106,12 +108,25 @@ func (e *risEncoder) Populate(parts citationParts) error {
 			for _, value := range values {
 				risValue := value
 
-				if risCode == risTagType {
+				switch risCode {
+				case risTagType:
 					risValue = risTypesMap[value]
 					if risValue == "" {
 						risValue = risTypeGeneric
 					}
-				} else {
+
+				case risTagPageStart, risTagPageEnd:
+					// parse pages the same way the other formats do
+					var c genericCitation
+					c.setupPages(value)
+
+					if risCode == risTagPageStart {
+						risValue = c.pageFrom
+					} else {
+						risValue = c.pageTo
+					}
+
+				default:
 					if postfix != "" {
 						risValue = risValue + " " + postfix
 					}
@@ -375,6 +390,7 @@ func init() {
 	risPartsMap["language"] = []string{risTagLanguage}
 	risPartsMap["library"] = []string{risTagLibrary}
 	risPartsMap["location"] = []string{risTagAccessionNumber}
+	risPartsMap["pages"] = []string{risTagPageStart, risTagPageEnd}
 	risPartsMap["published_location"] = []string{risTagPlacePublished}
 	risPartsMap["published_date"] = []string{risTagDate, risTagPublicationYear}
 	risPartsMap["publisher"] = []string{risTagPublisher}
@@ -405,6 +421,7 @@ func init() {
 		"language",
 		"library",
 		"location",
+		"pages",
 		"published_location",
 		"published_date",
 		"publisher",

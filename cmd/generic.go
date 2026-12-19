@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 type citationREs struct {
@@ -276,12 +277,11 @@ func (c *genericCitation) setupIssue(issue string) {
 
 func (c *genericCitation) setupPages(pages string) {
 	// strip a leading "p.", "pp.", "page" or "pages" (any case), then split
-	// on any hyphen or dash variant (including doubled hyphens)
-	cleaned := strings.TrimSpace(re.pagePrefix.ReplaceAllString(pages, ""))
-
-	if strings.HasSuffix(cleaned, "-") {
-		cleaned = cleaned[:len(cleaned)-1]
-	}
+	// on any hyphen or dash variant (including doubled hyphens).  finally,
+	// trim leading/trailing dash and space characters (e.g. "-99", "12\t-", "12 -")
+	cleaned := strings.TrimFunc(re.pagePrefix.ReplaceAllString(pages, ""), func(r rune) bool {
+		return unicode.IsSpace(r) || strings.ContainsRune("-‐‑‒–—−", r)
+	})
 
 	pageRange := ""
 	prefix := ""
